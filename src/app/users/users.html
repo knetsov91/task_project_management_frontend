@@ -1,1 +1,10 @@
-<p>users works!</p>
+<h2>Users</h2>
+
+@let state = usersState | async;
+@if (state?.status === 'loaded') {
+  <pre>{{ state.data | json }}</pre>
+} @else if (state?.status === 'error') {
+  <p role="alert">Couldn’t load users.</p>
+} @else {
+  <p role="status">Loading users…</p>
+}
