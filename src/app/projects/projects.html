@@ -1,5 +1,54 @@
 <h2>Projects</h2>
 
+<button
+  type="button"
+  [attr.aria-expanded]="showCreateForm()"
+  (click)="showCreateForm.set(!showCreateForm())"
+>
+  {{ showCreateForm() ? 'Hide project form' : 'New project' }}
+</button>
+
+@if (showCreateForm()) {
+<form [formGroup]="form" (ngSubmit)="createProject()">
+  <h3>Create project</h3>
+  <fieldset [disabled]="saving()">
+    <p>
+      <label for="project-name">Name</label>
+      <input id="project-name" formControlName="name" required maxlength="150" />
+    </p>
+    <p>
+      <label for="project-description">Description (optional)</label>
+      <textarea id="project-description" formControlName="description" maxlength="2000"></textarea>
+    </p>
+    @let ownerState = owners | async;
+    <p>
+      <label for="project-owner">Owner</label>
+      <select id="project-owner" formControlName="ownerId" required>
+        <option value="">Select an owner</option>
+        @if (ownerState?.status === 'loaded') {
+          @for (owner of ownerState.users; track owner.id) {
+            <option [value]="owner.id">{{ owner.name }} ({{ owner.email }})</option>
+          }
+        }
+      </select>
+    </p>
+    @if (!ownerState) {
+      <p role="status">Loading owners…</p>
+    } @else if (ownerState.status === 'error') {
+      <p role="alert">Couldn’t load project owners. Reopen the form to try again.</p>
+    } @else if (!ownerState.users.length) {
+      <p>No users are available to assign as owner.</p>
+    }
+    <button type="submit" [disabled]="form.invalid || saving()">
+      {{ saving() ? 'Creating…' : 'Create project' }}
+    </button>
+  </fieldset>
+</form>
+}
+@if (feedback(); as message) {
+  <p [attr.role]="message.error ? 'alert' : 'status'">{{ message.text }}</p>
+}
+
 @let state = projectsState | async;
 @if (state?.status === 'loaded') {
   @if (state.projects.length) {
