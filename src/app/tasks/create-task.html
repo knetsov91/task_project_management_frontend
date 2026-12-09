@@ -1,0 +1,33 @@
+<button type="button" [disabled]="saving()" (click)="open.set(!open())">
+  {{ open() ? 'Hide task form' : 'New task' }}
+</button>
+
+@if (open()) {
+  <form [formGroup]="form" (ngSubmit)="create()">
+    <fieldset [disabled]="saving()">
+      <legend>Create task</legend>
+      <p>
+        <label>
+          Title
+          <input formControlName="title" required maxlength="200" />
+        </label>
+      </p>
+      <p>
+        <label>
+          Description (optional)
+          <textarea formControlName="description" maxlength="4000"></textarea>
+        </label>
+      </p>
+      <button type="submit" [disabled]="form.invalid || saving()">
+        {{ saving() ? 'Creating…' : 'Create task' }}
+      </button>
+    </fieldset>
+    @if (failed()) {
+      <p role="alert">Couldn’t create the task. Try again.</p>
+    }
+  </form>
+}
+
+@if (createdTitle(); as title) {
+  <p role="status">Created task: {{ title }}</p>
+}
