@@ -60,6 +60,7 @@
             <p>{{ project.description }}</p>
           }
           <p>Created {{ project.createdAt | date }}</p>
+          <app-create-task [projectId]="project.id" />
         </li>
       }
     </ul>
