@@ -10,6 +10,7 @@ import { ProjectsService } from './projects.service';
 @Component({
   imports: [AsyncPipe, CreateTask, DatePipe, ReactiveFormsModule],
   selector: 'app-projects',
+  styleUrl: './projects.css',
   templateUrl: './projects.html',
 })
 export class Projects {
