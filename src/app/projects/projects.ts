@@ -4,10 +4,11 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { catchError, finalize, map, of, startWith, Subject, switchMap } from 'rxjs';
 import { UsersService } from '../users/users.service';
+import { CreateTask } from '../tasks/create-task';
 import { ProjectsService } from './projects.service';
 
 @Component({
-  imports: [AsyncPipe, DatePipe, ReactiveFormsModule],
+  imports: [AsyncPipe, CreateTask, DatePipe, ReactiveFormsModule],
   selector: 'app-projects',
   templateUrl: './projects.html',
 })
