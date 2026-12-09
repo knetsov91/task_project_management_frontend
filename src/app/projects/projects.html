@@ -52,14 +52,14 @@
 @let state = projectsState | async;
 @if (state?.status === 'loaded') {
   @if (state.projects.length) {
-    <ul>
+    <ul class="project-list" role="list">
       @for (project of state.projects; track project.id) {
-        <li>
-          <h3>{{ project.name }}</h3>
+        <li class="project-card">
+          <h3><span class="project-label">Project:</span> {{ project.name }}</h3>
           @if (project.description) {
             <p>{{ project.description }}</p>
           }
-          <p>Created {{ project.createdAt | date }}</p>
+          <p class="project-date">Created {{ project.createdAt | date }}</p>
           <app-create-task [projectId]="project.id" />
         </li>
       }
