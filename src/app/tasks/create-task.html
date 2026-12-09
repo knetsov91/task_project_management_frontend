@@ -1,3 +1,26 @@
+<h4>Tasks</h4>
+@let list = taskList | async;
+@if (list?.status === 'loaded') {
+  @if (list.tasks.length) {
+    <ul>
+      @for (task of list.tasks; track task.id) {
+        <li>
+          <strong>{{ task.title }}</strong>
+          @if (task.description) {
+            <p>{{ task.description }}</p>
+          }
+        </li>
+      }
+    </ul>
+  } @else {
+    <p>No tasks yet.</p>
+  }
+} @else if (list?.status === 'error') {
+  <p role="alert">Couldn’t load tasks.</p>
+} @else {
+  <p role="status">Loading tasks…</p>
+}
+
 <button type="button" [disabled]="saving()" (click)="open.set(!open())">
   {{ open() ? 'Hide task form' : 'New task' }}
 </button>
