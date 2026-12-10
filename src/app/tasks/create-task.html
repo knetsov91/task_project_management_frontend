@@ -2,9 +2,9 @@
 @let list = taskList | async;
 @if (list?.status === 'loaded') {
   @if (list.tasks.length) {
-    <ul>
+    <ul class="task-list" role="list">
       @for (task of list.tasks; track task.id) {
-        <li>
+        <li class="task-card">
           <strong>{{ task.title }}</strong>
           @if (task.description) {
             <p>{{ task.description }}</p>
