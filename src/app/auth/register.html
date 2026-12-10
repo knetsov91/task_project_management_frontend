@@ -1,0 +1,31 @@
+<h2>Register</h2>
+
+@if (registered()) {
+  <p role="status">Account created.</p>
+} @else {
+  <form [formGroup]="form" (ngSubmit)="register()">
+    <fieldset [disabled]="saving()">
+      <legend>Account details</legend>
+      <p>
+        <label>Name <input formControlName="name" autocomplete="name" maxlength="100" required /></label>
+      </p>
+      <p>
+        <label>Email <input formControlName="email" type="email" autocomplete="email" maxlength="254" required /></label>
+      </p>
+      <p>
+        <label>
+          Password
+          <input formControlName="password" type="password" autocomplete="new-password"
+            minlength="15" maxlength="128" aria-describedby="register-password-hint" required />
+        </label>
+        <small id="register-password-hint">Use 15–128 characters.</small>
+      </p>
+      <button type="submit" [disabled]="form.invalid || saving()">
+        {{ saving() ? 'Creating account…' : 'Create account' }}
+      </button>
+    </fieldset>
+    @if (error(); as message) {
+      <p role="alert">{{ message }}</p>
+    }
+  </form>
+}
