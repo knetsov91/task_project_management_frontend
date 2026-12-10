@@ -8,6 +8,7 @@ import { TasksService } from './tasks.service';
 @Component({
   imports: [AsyncPipe, ReactiveFormsModule],
   selector: 'app-create-task',
+  styleUrl: './create-task.css',
   templateUrl: './create-task.html',
 })
 export class CreateTask {
