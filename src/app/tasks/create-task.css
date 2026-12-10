@@ -29,3 +29,51 @@ h4 {
   margin: 0.25rem 0 0;
   color: #475569;
 }
+
+.task-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+}
+
+.task-status-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.75rem;
+}
+
+.task-status-label {
+  color: #475569;
+}
+
+.task-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.125rem 0.5rem;
+  border: 1px solid currentColor;
+  border-radius: 0.375rem;
+  background-color: #fff;
+  color: #334155;
+  font-weight: 600;
+}
+
+.task-status[data-status='1']::before,
+.task-status[data-status='2']::before {
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background-color: currentColor;
+  content: '';
+}
+
+.task-status[data-status='1'] {
+  color: #1e3a8a;
+}
+
+.task-status[data-status='2'] {
+  color: #14532d;
+}
