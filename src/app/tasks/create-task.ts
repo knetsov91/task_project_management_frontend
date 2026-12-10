@@ -12,6 +12,12 @@ import { TasksService } from './tasks.service';
   templateUrl: './create-task.html',
 })
 export class CreateTask {
+  protected readonly taskStatusLabels: Readonly<Partial<Record<number, string>>> = {
+    0: 'Todo',
+    1: 'In progress',
+    2: 'Completed',
+  };
+
   readonly projectId = input.required<string>();
   private readonly tasks = inject(TasksService);
   private readonly destroyRef = inject(DestroyRef);
