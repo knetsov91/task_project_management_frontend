@@ -5,7 +5,15 @@
     <ul class="task-list" role="list">
       @for (task of list.tasks; track task.id) {
         <li class="task-card">
-          <strong>{{ task.title }}</strong>
+          <div class="task-heading">
+            <strong>{{ task.title }}</strong>
+            <span class="task-status-group">
+              <span class="task-status-label">Status:</span>
+              <span class="task-status" [attr.data-status]="task.status">
+                {{ taskStatusLabels[task.status] ?? 'Unknown status' }}
+              </span>
+            </span>
+          </div>
           @if (task.description) {
             <p>{{ task.description }}</p>
           }
