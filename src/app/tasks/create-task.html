@@ -1,5 +1,6 @@
 <h4>Tasks</h4>
 @let list = taskList | async;
+@let assigneeState = (open() || (list?.status === 'loaded' && list.hasAssignees) ? assignees : null) | async;
 @if (list?.status === 'loaded') {
   @if (list.tasks.length) {
     <ul class="task-list" role="list">
@@ -17,6 +18,18 @@
           @if (task.description) {
             <p>{{ task.description }}</p>
           }
+          <p>
+            <strong>Assignee:</strong>
+            @if (!task.assignedToId) {
+              Unassigned
+            } @else if (!assigneeState) {
+              Loading…
+            } @else if (assigneeState.status === 'loaded') {
+              {{ assigneeState.namesById.get(task.assignedToId) ?? 'Name unavailable' }}
+            } @else {
+              Name unavailable
+            }
+          </p>
         </li>
       }
     </ul>
@@ -49,6 +62,26 @@
           <textarea formControlName="description" maxlength="4000"></textarea>
         </label>
       </p>
+      <p>
+        <label>
+          Assignee
+          <select formControlName="assignedToId">
+            <option value="">Unassigned</option>
+            @if (assigneeState?.status === 'loaded') {
+              @for (user of assigneeState.options; track user.id) {
+                <option [value]="user.id">{{ user.label }}</option>
+              }
+            }
+          </select>
+        </label>
+      </p>
+      @if (!assigneeState) {
+        <p role="status">Loading users…</p>
+      } @else if (assigneeState.status === 'error') {
+        <p role="alert">Couldn’t load users. Reopen the form to try again.</p>
+      } @else if (!assigneeState.options.length) {
+        <p>No users are available to assign.</p>
+      }
       <button type="submit" [disabled]="form.invalid || saving()">
         {{ saving() ? 'Creating…' : 'Create task' }}
       </button>
