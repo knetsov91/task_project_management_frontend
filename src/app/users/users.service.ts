@@ -9,6 +9,18 @@ export class UsersService {
   private readonly http = inject(HttpClient);
   private readonly auth = inject(AuthService);
 
+  getUser(userId: string): Observable<{ name: string }> {
+    const url = environment.usersApiUrl.trim();
+    const authorization = this.auth.authorizationHeader();
+    if (!url || !authorization) {
+      return throwError(() => new Error('A Users API URL and an active session are required.'));
+    }
+
+    return this.http.get<{ name: string }>(`${url}/${encodeURIComponent(userId)}`, {
+      headers: { Authorization: authorization },
+    });
+  }
+
   getUsers(): Observable<unknown> {
     const url = environment.usersApiUrl.trim();
 
