@@ -1,13 +1,14 @@
-import { AsyncPipe } from '@angular/common';
+import { AsyncPipe, DatePipe } from '@angular/common';
 import { Component, DestroyRef, inject, input, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { catchError, combineLatest, defer, finalize, map, of, startWith, Subject, Subscription, switchMap, timer } from 'rxjs';
 import { UsersService } from '../users/users.service';
 import { TasksService } from './tasks.service';
 
 @Component({
-  imports: [AsyncPipe, ReactiveFormsModule],
+  imports: [AsyncPipe, DatePipe, ReactiveFormsModule, RouterLink],
   selector: 'app-create-task',
   styleUrl: './create-task.css',
   templateUrl: './create-task.html',
