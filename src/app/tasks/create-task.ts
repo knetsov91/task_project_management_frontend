@@ -2,7 +2,7 @@ import { AsyncPipe } from '@angular/common';
 import { Component, DestroyRef, inject, input, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { catchError, combineLatest, defer, finalize, map, of, startWith, Subject, switchMap } from 'rxjs';
+import { catchError, combineLatest, defer, finalize, map, of, startWith, Subject, Subscription, switchMap, timer } from 'rxjs';
 import { UsersService } from '../users/users.service';
 import { TasksService } from './tasks.service';
 
@@ -24,6 +24,7 @@ export class CreateTask {
   private readonly users = inject(UsersService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly refreshTasks = new Subject<void>();
+  private confirmationTimer?: Subscription;
 
   protected readonly taskList = combineLatest([
     toObservable(this.projectId),
@@ -81,6 +82,7 @@ export class CreateTask {
 
     const { title, description, assignedToId } = this.form.getRawValue();
     this.failed.set(false);
+    this.confirmationTimer?.unsubscribe();
     this.createdTitle.set('');
     this.saving.set(true);
     this.tasks
@@ -95,6 +97,9 @@ export class CreateTask {
           this.form.reset();
           this.open.set(false);
           this.createdTitle.set(task.title);
+          this.confirmationTimer = timer(3000)
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(() => this.createdTitle.set(''));
           this.refreshTasks.next();
         },
         error: () => this.failed.set(true),
