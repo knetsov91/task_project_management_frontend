@@ -1,5 +1,6 @@
 <h2>Projects</h2>
 
+@if (signedIn()) {
 <button
   type="button"
   [attr.aria-expanded]="showCreateForm()"
@@ -49,17 +50,25 @@
   <p [attr.role]="message.error ? 'alert' : 'status'">{{ message.text }}</p>
 }
 
+}
+
 @let state = projectsState | async;
 @if (state?.status === 'loaded') {
   @if (state.projects.length) {
     <ul class="project-list" role="list">
       @for (project of state.projects; track project.id) {
         <li class="project-card">
-          <h3><span class="project-label">Project:</span> {{ project.name }}</h3>
+          <div class="project-heading">
+            <h3><strong>Project:</strong> {{ project.name }}</h3>
+            <p class="project-date">Created {{ project.createdAt | date }}</p>
+          </div>
+          <p><strong>Owner:</strong> You</p>
           @if (project.description) {
-            <p>{{ project.description }}</p>
+            <div class="project-description">
+              <h4>Description</h4>
+              <p>{{ project.description }}</p>
+            </div>
           }
-          <p class="project-date">Created {{ project.createdAt | date }}</p>
           <app-create-task [projectId]="project.id" />
         </li>
       }
