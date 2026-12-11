@@ -10,6 +10,7 @@ export interface ProjectTask {
   description: string | null;
   status: number;
   assignedToId: string | null;
+  createdAt: string;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -20,6 +21,15 @@ export class TasksService {
   getTasks(projectId: string): Observable<ProjectTask[]> {
     return this.withAuthorization((authorization) =>
       this.http.get<ProjectTask[]>(this.tasksUrl(projectId), {
+        headers: { Authorization: authorization },
+      }),
+    );
+  }
+
+  changeStatus(taskId: string, status: number): Observable<ProjectTask> {
+    const url = new URL(`tasks/${encodeURIComponent(taskId)}/status`, environment.projectsApiUrl);
+    return this.withAuthorization((authorization) =>
+      this.http.patch<ProjectTask>(url.href, { status }, {
         headers: { Authorization: authorization },
       }),
     );
