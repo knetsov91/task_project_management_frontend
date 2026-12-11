@@ -49,10 +49,16 @@ export class CreateTask {
         response && typeof response === 'object' && 'users' in response ? response.users : response;
       if (!Array.isArray(users)) throw new Error('Expected a list of users.');
 
-      const options = users.filter(
-        (user): user is { id: string; name: string } =>
-          typeof user?.id === 'string' && typeof user.name === 'string',
-      );
+      const options = users
+        .filter(
+          (user): user is { id: string; name: string; email?: unknown } =>
+            typeof user?.id === 'string' && typeof user.name === 'string',
+        )
+        .map(({ id, name, email }) => ({
+          id,
+          name,
+          label: typeof email === 'string' && email.trim() ? `${name} (${email.trim()})` : name,
+        }));
       return {
         status: 'loaded' as const,
         options,
