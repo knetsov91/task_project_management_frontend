@@ -31,7 +31,11 @@ export class CreateTask {
   ]).pipe(
     switchMap(([projectId]) =>
       this.tasks.getTasks(projectId).pipe(
-        map((tasks) => ({ status: 'loaded' as const, tasks })),
+        map((tasks) => ({
+          status: 'loaded' as const,
+          tasks,
+          hasAssignees: tasks.some((task) => Boolean(task.assignedToId)),
+        })),
         catchError(() => of({ status: 'error' as const })),
         startWith({ status: 'loading' as const }),
       ),
@@ -49,7 +53,11 @@ export class CreateTask {
         (user): user is { id: string; name: string } =>
           typeof user?.id === 'string' && typeof user.name === 'string',
       );
-      return { status: 'loaded' as const, options };
+      return {
+        status: 'loaded' as const,
+        options,
+        namesById: new Map(options.map(({ id, name }) => [id, name])),
+      };
     }),
     catchError(() => of({ status: 'error' as const })),
   );
