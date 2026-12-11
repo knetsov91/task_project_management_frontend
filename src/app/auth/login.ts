@@ -19,7 +19,7 @@ export class Login {
     password: ['', [Validators.required, Validators.maxLength(128)]],
   });
   protected readonly saving = signal(false);
-  protected readonly signedIn = signal(Boolean(this.auth.authorizationHeader()));
+  protected readonly signedIn = this.auth.signedIn;
   protected readonly error = signal('');
 
   protected login(): void {
@@ -34,7 +34,6 @@ export class Login {
       .subscribe({
         next: () => {
           this.form.reset();
-          this.signedIn.set(true);
         },
         error: (error: unknown) =>
           this.error.set(
