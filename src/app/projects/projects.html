@@ -65,8 +65,10 @@
       }
     </ul>
   } @else {
-    <p>No projects found.</p>
+    <p>You don’t own any projects yet.</p>
   }
+} @else if (state?.status === 'signed-out') {
+  <p>Sign in to see your projects.</p>
 } @else if (state?.status === 'error') {
   <p role="alert">Couldn’t load projects.</p>
 } @else {
