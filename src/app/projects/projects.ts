@@ -2,7 +2,7 @@ import { AsyncPipe, DatePipe } from '@angular/common';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { catchError, combineLatest, finalize, map, of, startWith, Subject, switchMap } from 'rxjs';
+import { catchError, combineLatest, finalize, map, of, startWith, Subject, switchMap, timer } from 'rxjs';
 import { AuthService } from '../auth/auth.service';
 import { UsersService } from '../users/users.service';
 import { CreateTask } from '../tasks/create-task';
@@ -79,7 +79,13 @@ export class Projects {
       .subscribe({
         next: () => {
           this.form.reset();
-          this.feedback.set({ text: 'Project created.', error: false });
+          const confirmation = { text: 'Project created.', error: false };
+          this.feedback.set(confirmation);
+          timer(3000)
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(() => {
+              if (this.feedback() === confirmation) this.feedback.set(null);
+            });
           this.refresh.next();
         },
         error: (error: unknown) => {
