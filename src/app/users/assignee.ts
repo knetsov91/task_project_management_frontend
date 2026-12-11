@@ -1,4 +1,4 @@
-import { AsyncPipe } from '@angular/common';
+import { AsyncPipe, DatePipe } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -6,10 +6,11 @@ import { catchError, combineLatest, forkJoin, map, of, startWith, switchMap } fr
 import { AuthService } from '../auth/auth.service';
 import { ProjectsService } from '../projects/projects.service';
 import { TasksService } from '../tasks/tasks.service';
+import { TaskStatus } from '../tasks/task-status';
 import { UsersService } from './users.service';
 
 @Component({
-  imports: [AsyncPipe, RouterLink],
+  imports: [AsyncPipe, DatePipe, RouterLink, TaskStatus],
   styleUrl: './assignee.css',
   templateUrl: './user-details.html',
 })
@@ -19,6 +20,7 @@ export class Assignee {
   private readonly projects = inject(ProjectsService);
   private readonly tasks = inject(TasksService);
   private readonly users = inject(UsersService);
+  protected readonly currentUserId = this.auth.userId;
 
   protected readonly state = combineLatest([
     this.route.paramMap,
