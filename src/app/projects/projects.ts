@@ -26,6 +26,7 @@ export class Projects {
     ownerId: ['', Validators.required],
   });
   protected readonly saving = signal(false);
+  protected readonly signedIn = this.auth.signedIn;
   protected readonly showCreateForm = signal(false);
   protected readonly feedback = signal<{ text: string; error: boolean } | null>(null);
 
@@ -68,7 +69,7 @@ export class Projects {
   );
 
   protected createProject(): void {
-    if (this.form.invalid || this.saving()) return;
+    if (!this.auth.authorizationHeader() || this.form.invalid || this.saving()) return;
 
     const { name, description, ownerId } = this.form.getRawValue();
     this.feedback.set(null);
