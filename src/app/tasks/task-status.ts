@@ -1,4 +1,4 @@
-import { Component, DestroyRef, computed, inject, input, signal } from '@angular/core';
+import { Component, DestroyRef, computed, inject, input, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
 import { ProjectTask, TasksService } from './tasks.service';
@@ -35,16 +35,12 @@ const transitions: Partial<Record<number, readonly number[]>> = {
 export class TaskStatus {
   readonly task = input.required<ProjectTask>();
   readonly editable = input(false);
+  readonly statusChanged = output<ProjectTask>();
   private readonly tasks = inject(TasksService);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly savedStatus = signal<{ source: ProjectTask; status: number } | null>(null);
 
   protected readonly labels = statusLabels;
-  protected readonly status = computed(() => {
-    const task = this.task();
-    const saved = this.savedStatus();
-    return saved?.source === task ? saved.status : task.status;
-  });
+  protected readonly status = computed(() => this.task().status);
   protected readonly nextStatuses = computed(() => transitions[this.status()] ?? []);
   protected readonly saving = signal(false);
   protected readonly failed = signal(false);
@@ -58,7 +54,7 @@ export class TaskStatus {
     this.tasks.changeStatus(task.id, next)
       .pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.saving.set(false)))
       .subscribe({
-        next: (updated) => this.savedStatus.set({ source: task, status: updated.status }),
+        next: (updated) => this.statusChanged.emit(updated),
         error: () => this.failed.set(true),
       });
   }
