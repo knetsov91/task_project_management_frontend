@@ -9,6 +9,7 @@ export interface ProjectTask {
   title: string;
   description: string | null;
   status: number;
+  assignedToId: string | null;
 }
 
 @Injectable({ providedIn: 'root' })
