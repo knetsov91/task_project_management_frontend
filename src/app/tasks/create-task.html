@@ -18,16 +18,17 @@
           @if (task.description) {
             <p>{{ task.description }}</p>
           }
+          <p><strong>Created:</strong> {{ task.createdAt | date }}</p>
           <p>
             <strong>Assignee:</strong>
             @if (!task.assignedToId) {
               Unassigned
-            } @else if (!assigneeState) {
-              Loading…
-            } @else if (assigneeState.status === 'loaded') {
-              {{ assigneeState.namesById.get(task.assignedToId) ?? 'Name unavailable' }}
             } @else {
-              Name unavailable
+              <a class="task-assignee-link" [routerLink]="['/users', task.assignedToId]">
+                {{ assigneeState?.status === 'loaded'
+                  ? assigneeState.namesById.get(task.assignedToId) ?? 'View assignee'
+                  : 'View assignee' }}
+              </a>
             }
           </p>
         </li>
