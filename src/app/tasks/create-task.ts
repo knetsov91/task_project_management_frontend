@@ -2,7 +2,8 @@ import { AsyncPipe } from '@angular/common';
 import { Component, DestroyRef, inject, input, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { catchError, combineLatest, finalize, map, of, startWith, Subject, switchMap } from 'rxjs';
+import { catchError, combineLatest, defer, finalize, map, of, startWith, Subject, switchMap } from 'rxjs';
+import { UsersService } from '../users/users.service';
 import { TasksService } from './tasks.service';
 
 @Component({
@@ -20,6 +21,7 @@ export class CreateTask {
 
   readonly projectId = input.required<string>();
   private readonly tasks = inject(TasksService);
+  private readonly users = inject(UsersService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly refreshTasks = new Subject<void>();
 
@@ -37,23 +39,42 @@ export class CreateTask {
   );
 
   protected readonly open = signal(false);
+  protected readonly assignees = defer(() => this.users.getUsers()).pipe(
+    map((response) => {
+      const users =
+        response && typeof response === 'object' && 'users' in response ? response.users : response;
+      if (!Array.isArray(users)) throw new Error('Expected a list of users.');
+
+      const options = users.filter(
+        (user): user is { id: string; name: string } =>
+          typeof user?.id === 'string' && typeof user.name === 'string',
+      );
+      return { status: 'loaded' as const, options };
+    }),
+    catchError(() => of({ status: 'error' as const })),
+  );
   protected readonly saving = signal(false);
   protected readonly createdTitle = signal('');
   protected readonly failed = signal(false);
   protected readonly form = inject(FormBuilder).nonNullable.group({
     title: ['', [Validators.required, Validators.maxLength(200), Validators.pattern(/\S/)]],
     description: ['', Validators.maxLength(4000)],
+    assignedToId: [''],
   });
 
   protected create(): void {
     if (this.form.invalid || this.saving()) return;
 
-    const { title, description } = this.form.getRawValue();
+    const { title, description, assignedToId } = this.form.getRawValue();
     this.failed.set(false);
     this.createdTitle.set('');
     this.saving.set(true);
     this.tasks
-      .createTask(this.projectId(), { title: title.trim(), description: description.trim() || null })
+      .createTask(this.projectId(), {
+        title: title.trim(),
+        description: description.trim() || null,
+        assignedToId: assignedToId || undefined,
+      })
       .pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.saving.set(false)))
       .subscribe({
         next: (task) => {
