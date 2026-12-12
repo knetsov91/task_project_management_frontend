@@ -9,13 +9,35 @@ interface LoginResponse {
   expiresIn: number;
 }
 
+function readUserClaims(token: string): { userId: string | null; role: string | null } {
+  const payload = token.split('.')[1];
+  if (!payload) return { userId: null, role: null };
+
+  try {
+    const claims = JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/')));
+    return {
+      userId: typeof claims?.sub === 'string' ? claims.sub.toLowerCase() : null,
+      role: typeof claims?.role === 'string' ? claims.role : null,
+    };
+  } catch {
+    return { userId: null, role: null };
+  }
+}
+
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);
-  private readonly session = signal<{ authorization: string; expiresAt: number } | null>(null);
+  private readonly session = signal<{
+    authorization: string;
+    expiresAt: number;
+    userId: string | null;
+    role: string | null;
+  } | null>(null);
   private expiryTimer: ReturnType<typeof setTimeout> | undefined;
 
   readonly signedIn = computed(() => this.authorizationHeader() !== null);
+  readonly userId = computed(() => (this.signedIn() ? this.session()?.userId ?? null : null));
+  readonly isAdmin = computed(() => this.signedIn() && this.session()?.role === 'Admin');
 
   authorizationHeader(): string | null {
     const session = this.session();
@@ -40,6 +62,7 @@ export class AuthService {
         this.session.set({
           authorization: `${tokenType} ${accessToken}`,
           expiresAt: Date.now() + lifetime,
+          ...readUserClaims(accessToken),
         });
         this.expiryTimer = setTimeout(() => this.logout(), lifetime);
       }),
