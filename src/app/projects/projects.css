@@ -1,0 +1,24 @@
+.project-list {
+  display: grid;
+  gap: 1rem;
+  max-width: 48rem;
+  padding: 0;
+  list-style: none;
+}
+
+.project-card {
+  padding: 1rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.project-card h3 {
+  margin: 0;
+}
+
+.project-label,
+.project-date {
+  color: #475569;
+  font-size: 0.875rem;
+}
