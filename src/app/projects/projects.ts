@@ -1,8 +1,9 @@
 import { AsyncPipe, DatePipe } from '@angular/common';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { catchError, finalize, map, of, startWith, Subject, switchMap } from 'rxjs';
+import { catchError, combineLatest, finalize, map, of, startWith, Subject, switchMap, timer } from 'rxjs';
+import { AuthService } from '../auth/auth.service';
 import { UsersService } from '../users/users.service';
 import { CreateTask } from '../tasks/create-task';
 import { ProjectsService } from './projects.service';
@@ -15,6 +16,7 @@ import { ProjectsService } from './projects.service';
 })
 export class Projects {
   private readonly projects = inject(ProjectsService);
+  private readonly auth = inject(AuthService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly refresh = new Subject<void>();
 
@@ -24,6 +26,7 @@ export class Projects {
     ownerId: ['', Validators.required],
   });
   protected readonly saving = signal(false);
+  protected readonly signedIn = this.auth.signedIn;
   protected readonly showCreateForm = signal(false);
   protected readonly feedback = signal<{ text: string; error: boolean } | null>(null);
 
@@ -47,21 +50,26 @@ export class Projects {
     }),
   );
 
-  protected readonly projectsState = this.refresh.pipe(
-    startWith(undefined),
-    switchMap(() =>
-      this.projects.getProjects().pipe(
+  protected readonly projectsState = combineLatest([
+    toObservable(this.auth.userId),
+    this.refresh.pipe(startWith(undefined)),
+  ]).pipe(
+    switchMap(([userId]) => {
+      if (!userId) return of({ status: 'signed-out' as const });
+
+      return this.projects.getOwnedProjects(userId).pipe(
         map((projects) => ({ status: 'loaded' as const, projects })),
         catchError((error: unknown) => {
           console.error('Projects request failed', error);
           return of({ status: 'error' as const });
         }),
-      ),
-    ),
+        startWith({ status: 'loading' as const }),
+      );
+    }),
   );
 
   protected createProject(): void {
-    if (this.form.invalid || this.saving()) return;
+    if (!this.auth.authorizationHeader() || this.form.invalid || this.saving()) return;
 
     const { name, description, ownerId } = this.form.getRawValue();
     this.feedback.set(null);
@@ -72,7 +80,13 @@ export class Projects {
       .subscribe({
         next: () => {
           this.form.reset();
-          this.feedback.set({ text: 'Project created.', error: false });
+          const confirmation = { text: 'Project created.', error: false };
+          this.feedback.set(confirmation);
+          timer(3000)
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(() => {
+              if (this.feedback() === confirmation) this.feedback.set(null);
+            });
           this.refresh.next();
         },
         error: (error: unknown) => {

@@ -2,6 +2,7 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
 import { environment } from '../../environments/environment';
 
@@ -12,6 +13,7 @@ import { environment } from '../../environments/environment';
 })
 export class Register {
   private readonly http = inject(HttpClient);
+  private readonly router = inject(Router);
   protected readonly form = inject(FormBuilder).nonNullable.group({
     name: ['', [Validators.required, Validators.maxLength(100), Validators.pattern(/\S/)]],
     email: ['', [Validators.required, Validators.email, Validators.maxLength(254)]],
@@ -36,6 +38,7 @@ export class Register {
         next: () => {
           this.form.reset();
           this.registered.set(true);
+          void this.router.navigateByUrl('/login', { info: 'registration-complete' });
         },
         error: (error: unknown) =>
           this.error.set(
