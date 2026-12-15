@@ -1,0 +1,29 @@
+<h2>Sign in</h2>
+
+@if (signedIn()) {
+  <p role="status">Signed in.</p>
+} @else {
+  <form [formGroup]="form" (ngSubmit)="login()">
+    <fieldset [disabled]="saving()">
+      <legend>Account details</legend>
+      <p>
+        <label>
+          Email
+          <input formControlName="email" type="email" autocomplete="username" maxlength="254" required />
+        </label>
+      </p>
+      <p>
+        <label>
+          Password
+          <input formControlName="password" type="password" autocomplete="current-password" maxlength="128" required />
+        </label>
+      </p>
+      <button type="submit" [disabled]="form.invalid || saving()">
+        {{ saving() ? 'Signing in…' : 'Sign in' }}
+      </button>
+    </fieldset>
+    @if (error(); as message) {
+      <p role="alert">{{ message }}</p>
+    }
+  </form>
+}
