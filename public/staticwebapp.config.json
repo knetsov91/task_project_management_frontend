@@ -1,0 +1,6 @@
+{
+  "routes": [
+    { "route": "/users", "rewrite": "/index.html" },
+    { "route": "/projects", "rewrite": "/index.html" }
+  ]
+}
