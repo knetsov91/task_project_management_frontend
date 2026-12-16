@@ -1,7 +1,9 @@
 import { TestBed } from '@angular/core/testing';
+import { signal } from '@angular/core';
 import { provideRouter, Router } from '@angular/router';
 import { of } from 'rxjs';
 import { App } from './app';
+import { AuthService } from './auth/auth.service';
 import { routes } from './app.routes';
 import { UsersService } from './users/users.service';
 
@@ -11,6 +13,15 @@ describe('App', () => {
       imports: [App],
       providers: [
         provideRouter(routes),
+        {
+          provide: AuthService,
+          useValue: {
+            authorizationHeader: () => 'Bearer test-token',
+            signedIn: () => true,
+            isAdmin: () => true,
+            userId: signal<string | null>(null),
+          },
+        },
         { provide: UsersService, useValue: { getUsers: () => of([]) } },
       ],
     }).compileComponents();
