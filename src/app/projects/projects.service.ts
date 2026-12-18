@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { map, Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { AuthService } from '../auth/auth.service';
 
@@ -10,6 +10,13 @@ export interface Project {
   description: string | null;
   ownerId: string;
   createdAt: string;
+}
+
+export interface ProjectPage {
+  items: Project[];
+  page: number;
+  pageSize: number;
+  totalCount: number;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -27,6 +34,28 @@ export class ProjectsService {
     return this.http.get<Project[]>(url, {
       headers: authorization ? { Authorization: authorization } : {},
     });
+  }
+
+  getOwnedProjectsPage(userId: string, page: number, pageSize: number): Observable<ProjectPage> {
+    const url = `${environment.usersApiUrl}/${encodeURIComponent(userId)}/projects`;
+    const authorization = this.auth.authorizationHeader();
+    return this.http.get<ProjectPage>(url, {
+      headers: authorization ? { Authorization: authorization } : {},
+      params: { page, pageSize },
+    }).pipe(
+      map((response) => {
+        if (
+          !Array.isArray(response?.items) ||
+          !Number.isInteger(response.page) || response.page < 1 ||
+          !Number.isInteger(response.pageSize) || response.pageSize < 1 ||
+          !Number.isInteger(response.totalCount) || response.totalCount < 0
+        ) {
+          throw new Error('Expected paginated projects with items, page, pageSize and totalCount.');
+        }
+
+        return response;
+      }),
+    );
   }
 
   createProject(project: { name: string; description: string | null; ownerId: string }): Observable<Project> {
