@@ -19,6 +19,8 @@ export class Projects {
   private readonly auth = inject(AuthService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly refresh = new Subject<void>();
+  protected readonly pageSizes = [2, 5, 10, 20];
+  protected readonly projectQuery = signal({ page: 1, pageSize: 5 });
 
   protected readonly form = inject(FormBuilder).nonNullable.group({
     name: ['', [Validators.required, Validators.maxLength(150), Validators.pattern(/\S/)]],
@@ -52,13 +54,19 @@ export class Projects {
 
   protected readonly projectsState = combineLatest([
     toObservable(this.auth.userId),
+    toObservable(this.projectQuery),
     this.refresh.pipe(startWith(undefined)),
   ]).pipe(
-    switchMap(([userId]) => {
+    switchMap(([userId, { page, pageSize }]) => {
       if (!userId) return of({ status: 'signed-out' as const });
 
-      return this.projects.getOwnedProjects(userId).pipe(
-        map((projects) => ({ status: 'loaded' as const, projects })),
+      return this.projects.getOwnedProjectsPage(userId, page, pageSize).pipe(
+        map((result) => ({
+          status: 'loaded' as const,
+          projects: result.items,
+          page: result.page,
+          totalPages: Math.max(1, Math.ceil(result.totalCount / result.pageSize)),
+        })),
         catchError((error: unknown) => {
           console.error('Projects request failed', error);
           return of({ status: 'error' as const });
@@ -67,6 +75,17 @@ export class Projects {
       );
     }),
   );
+
+  protected changeProjectPageSize(value: string): void {
+    const pageSize = Number(value);
+    if (!this.pageSizes.includes(pageSize)) return;
+
+    this.projectQuery.set({ page: 1, pageSize });
+  }
+
+  protected goToProjectPage(page: number): void {
+    this.projectQuery.update((query) => ({ ...query, page }));
+  }
 
   protected createProject(): void {
     if (!this.auth.authorizationHeader() || this.form.invalid || this.saving()) return;
