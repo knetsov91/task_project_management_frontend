@@ -13,6 +13,15 @@ export interface ProjectTask {
   createdAt: string;
 }
 
+export type TaskStatusFilter = 0 | 1 | 2;
+
+export interface ProjectTaskPage {
+  items: ProjectTask[];
+  page: number;
+  pageSize: number;
+  totalCount: number;
+}
+
 @Injectable({ providedIn: 'root' })
 export class TasksService {
   private readonly http = inject(HttpClient);
@@ -22,6 +31,20 @@ export class TasksService {
     return this.withAuthorization((authorization) =>
       this.http.get<ProjectTask[]>(this.tasksUrl(projectId), {
         headers: { Authorization: authorization },
+      }),
+    );
+  }
+
+  getTasksPage(
+    projectId: string,
+    page: number,
+    pageSize: number,
+    status?: TaskStatusFilter,
+  ): Observable<ProjectTaskPage> {
+    return this.withAuthorization((authorization) =>
+      this.http.get<ProjectTaskPage>(this.tasksUrl(projectId), {
+        headers: { Authorization: authorization },
+        params: status === undefined ? { page, pageSize } : { page, pageSize, status },
       }),
     );
   }

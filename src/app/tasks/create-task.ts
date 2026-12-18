@@ -5,7 +5,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { catchError, combineLatest, defer, finalize, map, of, startWith, Subject, Subscription, switchMap, timer } from 'rxjs';
 import { UsersService } from '../users/users.service';
-import { TasksService } from './tasks.service';
+import { TasksService, type TaskStatusFilter } from './tasks.service';
 
 @Component({
   imports: [AsyncPipe, DatePipe, ReactiveFormsModule, RouterLink],
@@ -25,24 +25,53 @@ export class CreateTask {
   private readonly users = inject(UsersService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly refreshTasks = new Subject<void>();
+  protected readonly pageSizes = [2, 5, 10, 20];
+  protected readonly taskQuery = signal<{ page: number; pageSize: number; status?: TaskStatusFilter }>({
+    page: 1,
+    pageSize: 5,
+  });
   private confirmationTimer?: Subscription;
 
   protected readonly taskList = combineLatest([
     toObservable(this.projectId),
+    toObservable(this.taskQuery),
     this.refreshTasks.pipe(startWith(undefined)),
   ]).pipe(
-    switchMap(([projectId]) =>
-      this.tasks.getTasks(projectId).pipe(
-        map((tasks) => ({
+    switchMap(([projectId, { page, pageSize, status }]) =>
+      this.tasks.getTasksPage(projectId, page, pageSize, status).pipe(
+        map((result) => ({
           status: 'loaded' as const,
-          tasks,
-          hasAssignees: tasks.some((task) => Boolean(task.assignedToId)),
+          tasks: result.items,
+          page: result.page,
+          totalPages: Math.max(1, Math.ceil(result.totalCount / result.pageSize)),
+          filtered: status !== undefined,
+          hasAssignees: result.items.some((task) => Boolean(task.assignedToId)),
         })),
         catchError(() => of({ status: 'error' as const })),
         startWith({ status: 'loading' as const }),
       ),
     ),
   );
+
+  protected changeTaskStatusFilter(value: string): void {
+    const status = Number(value);
+    this.taskQuery.update((query) => ({
+      ...query,
+      page: 1,
+      status: value !== '' && (status === 0 || status === 1 || status === 2) ? status : undefined,
+    }));
+  }
+
+  protected changeTaskPageSize(value: string): void {
+    const pageSize = Number(value);
+    if (!this.pageSizes.includes(pageSize)) return;
+
+    this.taskQuery.update((query) => ({ ...query, page: 1, pageSize }));
+  }
+
+  protected goToTaskPage(page: number): void {
+    this.taskQuery.update((query) => ({ ...query, page }));
+  }
 
   protected readonly open = signal(false);
   protected readonly assignees = defer(() => this.users.getUsers()).pipe(
