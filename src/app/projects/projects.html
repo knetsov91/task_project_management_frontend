@@ -1,6 +1,16 @@
 <h2>Projects</h2>
 
 @if (signedIn()) {
+<p>
+  <label>
+    Projects per page
+    <select #projectPageSize (change)="changeProjectPageSize(projectPageSize.value)">
+      @for (size of pageSizes; track size) {
+        <option [value]="size" [selected]="size === projectQuery().pageSize">{{ size }}</option>
+      }
+    </select>
+  </label>
+</p>
 <button
   type="button"
   [attr.aria-expanded]="showCreateForm()"
@@ -75,6 +85,17 @@
     </ul>
   } @else {
     <p>You don’t own any projects yet.</p>
+  }
+  @if (state.totalPages > 1) {
+    <nav aria-label="Project pages">
+      <button type="button" [disabled]="state.page <= 1" (click)="goToProjectPage(state.page - 1)">
+        Previous
+      </button>
+      <span>Page {{ state.page }} of {{ state.totalPages }}</span>
+      <button type="button" [disabled]="state.page >= state.totalPages" (click)="goToProjectPage(state.page + 1)">
+        Next
+      </button>
+    </nav>
   }
 } @else if (state?.status === 'signed-out') {
   <p>Sign in to see your projects.</p>
