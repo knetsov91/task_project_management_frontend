@@ -1,0 +1,54 @@
+.project-list {
+  display: grid;
+  gap: 1rem;
+  max-width: 48rem;
+  padding: 0;
+  list-style: none;
+}
+
+.project-card {
+  padding: 1rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.project-card h3 {
+  margin: 0;
+  font-weight: normal;
+}
+
+.project-heading h3 strong {
+  font-weight: 700;
+}
+
+.project-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+}
+
+.project-date {
+  margin: 0 0 0 auto;
+  text-align: right;
+}
+
+.project-description {
+  margin-top: 0.75rem;
+}
+
+.project-description h4 {
+  margin: 0;
+  color: #475569;
+  font-size: 0.875rem;
+}
+
+.project-description p {
+  margin: 0.25rem 0 0;
+}
+
+.project-date {
+  color: #475569;
+  font-size: 0.875rem;
+}

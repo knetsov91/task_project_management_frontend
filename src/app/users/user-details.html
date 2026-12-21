@@ -1,0 +1,43 @@
+<p><a routerLink="/projects">Back to projects</a></p>
+
+@let result = state | async;
+@if (result?.status === 'loaded') {
+  <h2>{{ result.name ?? 'Assignee' }}</h2>
+  <h3>Owned projects</h3>
+  @if (result.ownedProjects.length) {
+    <ul class="project-list" role="list">
+      @for (project of result.ownedProjects; track project.id) {
+        <li class="project-card"><strong>Project:</strong> {{ project.name }}</li>
+      }
+    </ul>
+  } @else {
+    <p>No owned projects found.</p>
+  }
+
+  <h3>Assigned tasks</h3>
+  @if (result.incomplete) {
+    <p role="status">Some project tasks couldn’t be loaded.</p>
+  }
+  @if (result.assignments.length) {
+    <ul class="project-list" role="list">
+      @for (group of result.assignments; track group.project.id) {
+        <li class="project-card">
+          <h4><strong>Project:</strong> {{ group.project.name }}</h4>
+          <ul class="task-list" role="list">
+            @for (task of group.tasks; track task.id) {
+              <li><strong>Task:</strong> {{ task.title }}</li>
+            }
+          </ul>
+        </li>
+      }
+    </ul>
+  } @else {
+    <p>No assigned tasks found in the available projects.</p>
+  }
+} @else if (result?.status === 'signed-out') {
+  <p><a routerLink="/login">Sign in</a> to see this assignee’s projects and tasks.</p>
+} @else if (result?.status === 'error') {
+  <p role="alert">Couldn’t load the assignee’s projects and tasks.</p>
+} @else {
+  <p role="status">Loading projects and tasks…</p>
+}

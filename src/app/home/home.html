@@ -1,0 +1,7 @@
+<h2>Home</h2>
+<ul>
+  <li><a routerLink="/projects">View projects and tasks</a></li>
+  @if (isAdmin()) {
+    <li><a routerLink="/users">Browse users</a></li>
+  }
+</ul>

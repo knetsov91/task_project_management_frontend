@@ -2,7 +2,18 @@
 
 @let state = usersState | async;
 @if (state?.status === 'loaded') {
-  <pre>{{ state.data | json }}</pre>
+  <ul class="users-list">
+    @for (user of state.users; track $index) {
+      <li>
+        <strong>{{ user.name }}</strong>
+        @if (user.email && user.email !== user.name) {
+          <span>{{ user.email }}</span>
+        }
+      </li>
+    } @empty {
+      <li>No users found.</li>
+    }
+  </ul>
 } @else if (state?.status === 'error') {
   <p role="alert">Couldn’t load users.</p>
 } @else {
