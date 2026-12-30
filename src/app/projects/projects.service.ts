@@ -36,12 +36,12 @@ export class ProjectsService {
     });
   }
 
-  getOwnedProjectsPage(userId: string, page: number, pageSize: number): Observable<ProjectPage> {
+  getOwnedProjectsPage(userId: string, page: number, pageSize: number, search = ''): Observable<ProjectPage> {
     const url = `${environment.usersApiUrl}/${encodeURIComponent(userId)}/projects`;
     const authorization = this.auth.authorizationHeader();
     return this.http.get<ProjectPage>(url, {
       headers: authorization ? { Authorization: authorization } : {},
-      params: { page, pageSize },
+      params: search ? { page, pageSize, search } : { page, pageSize },
     }).pipe(
       map((response) => {
         if (
