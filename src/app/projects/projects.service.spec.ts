@@ -19,6 +19,20 @@ describe('ProjectsService', () => {
 
   afterEach(() => TestBed.inject(HttpTestingController).verify());
 
+  it('searches all projects with pagination and an authorization header', async () => {
+    const service = TestBed.inject(ProjectsService);
+    const result = firstValueFrom(service.getProjectsPage(2, 5, 'portal'));
+    const request = TestBed.inject(HttpTestingController).expectOne({
+      method: 'GET',
+      url: `${environment.projectsApiUrl}?page=2&pageSize=5&search=portal`,
+    });
+    expect(request.request.headers.get('Authorization')).toBe('Bearer test-token');
+
+    const response = { items: [], page: 2, pageSize: 5, totalCount: 5 };
+    request.flush(response);
+    await expect(result).resolves.toEqual(response);
+  });
+
   it('requests a page of owned projects and returns the paginated response', async () => {
     const response = {
       items: [{
