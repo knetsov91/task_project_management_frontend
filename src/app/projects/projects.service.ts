@@ -28,6 +28,10 @@ export class ProjectsService {
     return this.http.get<Project[]>(environment.projectsApiUrl);
   }
 
+  getProjectsPage(page: number, pageSize: number, search = ''): Observable<ProjectPage> {
+    return this.requestProjectsPage(environment.projectsApiUrl, page, pageSize, search);
+  }
+
   getOwnedProjects(userId: string): Observable<Project[]> {
     const url = `${environment.usersApiUrl}/${encodeURIComponent(userId)}/projects`;
     const authorization = this.auth.authorizationHeader();
