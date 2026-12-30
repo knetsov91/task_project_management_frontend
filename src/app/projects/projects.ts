@@ -4,6 +4,7 @@ import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { catchError, combineLatest, finalize, map, of, startWith, Subject, switchMap, timer } from 'rxjs';
 import { AuthService } from '../auth/auth.service';
+import { createSearchInput } from '../search-input';
 import { UsersService } from '../users/users.service';
 import { CreateTask } from '../tasks/create-task';
 import { ProjectsService } from './projects.service';
@@ -20,7 +21,7 @@ export class Projects {
   private readonly destroyRef = inject(DestroyRef);
   private readonly refresh = new Subject<void>();
   protected readonly pageSizes = [2, 5, 10, 20];
-  protected readonly projectQuery = signal({ page: 1, pageSize: 5 });
+  protected readonly projectQuery = signal({ page: 1, pageSize: 5, search: '' });
 
   protected readonly form = inject(FormBuilder).nonNullable.group({
     name: ['', [Validators.required, Validators.maxLength(150), Validators.pattern(/\S/)]],
@@ -57,10 +58,10 @@ export class Projects {
     toObservable(this.projectQuery),
     this.refresh.pipe(startWith(undefined)),
   ]).pipe(
-    switchMap(([userId, { page, pageSize }]) => {
+    switchMap(([userId, { page, pageSize, search }]) => {
       if (!userId) return of({ status: 'signed-out' as const });
 
-      return this.projects.getOwnedProjectsPage(userId, page, pageSize).pipe(
+      return this.projects.getOwnedProjectsPage(userId, page, pageSize, search).pipe(
         map((result) => ({
           status: 'loaded' as const,
           projects: result.items,
@@ -76,11 +77,15 @@ export class Projects {
     }),
   );
 
+  protected readonly searchProjects = createSearchInput((search) => {
+    this.projectQuery.update((query) => ({ ...query, search, page: 1 }));
+  });
+
   protected changeProjectPageSize(value: string): void {
     const pageSize = Number(value);
     if (!this.pageSizes.includes(pageSize)) return;
 
-    this.projectQuery.set({ page: 1, pageSize });
+    this.projectQuery.update((query) => ({ ...query, page: 1, pageSize }));
   }
 
   protected goToProjectPage(page: number): void {

@@ -66,23 +66,24 @@ describe('Projects', () => {
     nextPageButton().click();
     await fixture.whenStable();
 
-    expect(getOwnedProjectsPage).toHaveBeenLastCalledWith('user-id', 2, 5);
+    expect(getOwnedProjectsPage).toHaveBeenLastCalledWith('user-id', 2, 5, '');
     expect(host.querySelectorAll('.project-card')).toHaveLength(1);
     expect(host.querySelector('.project-list')?.textContent).toContain('Project 6');
     expect(host.querySelector('nav[aria-label="Project pages"]')?.textContent).toContain('Page 2 of 2');
   });
 
+    expect(getOwnedProjectsPage).toHaveBeenLastCalledWith('user-id', 1, 5, '');
   it('returns to the first page when the project page size changes', async () => {
     nextPageButton().click();
     await fixture.whenStable();
-    expect(getOwnedProjectsPage).toHaveBeenLastCalledWith('user-id', 2, 5);
+    expect(getOwnedProjectsPage).toHaveBeenLastCalledWith('user-id', 2, 5, '');
 
     const pageSize = host.querySelector<HTMLSelectElement>('label select')!;
     pageSize.value = '2';
     pageSize.dispatchEvent(new Event('change', { bubbles: true }));
     await fixture.whenStable();
 
-    expect(getOwnedProjectsPage).toHaveBeenLastCalledWith('user-id', 1, 2);
+    expect(getOwnedProjectsPage).toHaveBeenLastCalledWith('user-id', 1, 2, '');
     expect(host.querySelectorAll('.project-card')).toHaveLength(2);
     expect(host.querySelector('.project-list')?.textContent).toContain('Project 1');
     expect(host.querySelector('nav[aria-label="Project pages"]')?.textContent).toContain('Page 1 of 3');
