@@ -33,6 +33,12 @@ describe('ProjectsService', () => {
     await expect(result).resolves.toEqual(response);
   });
 
+  it('requests all projects without pagination parameters', async () => {
+    const result = firstValueFrom(TestBed.inject(ProjectsService).getProjects());
+    TestBed.inject(HttpTestingController).expectOne(environment.projectsApiUrl).flush([]);
+    await expect(result).resolves.toEqual([]);
+  });
+
   it('requests a page of owned projects and returns the paginated response', async () => {
     const response = {
       items: [{
