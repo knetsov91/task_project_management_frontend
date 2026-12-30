@@ -26,14 +26,15 @@ describe('Projects', () => {
     createdAt: '2026-01-01T00:00:00Z',
   }));
 
-  const getOwnedProjectsPage = vi.fn((_userId: string, page: number, pageSize: number) =>
-    of({
-      items: projects.slice((page - 1) * pageSize, page * pageSize),
+  const getOwnedProjectsPage = vi.fn((_userId: string, page: number, pageSize: number, search: string) => {
+    const matches = search ? [projects[5]] : projects;
+    return of({
+      items: matches.slice((page - 1) * pageSize, page * pageSize),
       page,
       pageSize,
-      totalCount: projects.length,
-    }),
-  );
+      totalCount: matches.length,
+    });
+  });
 
   beforeEach(async () => {
     getOwnedProjectsPage.mockClear();
@@ -72,7 +73,32 @@ describe('Projects', () => {
     expect(host.querySelector('nav[aria-label="Project pages"]')?.textContent).toContain('Page 2 of 2');
   });
 
+  it('requests the first page of matches after typing stops and restores the list when cleared', async () => {
+    nextPageButton().click();
+    await fixture.whenStable();
+    getOwnedProjectsPage.mockClear();
+    const search = host.querySelector<HTMLInputElement>('input[type="search"]')!;
+    search.value = 'PRO';
+    search.dispatchEvent(new Event('input'));
+    search.value = '  PROJECT 6  ';
+    search.dispatchEvent(new Event('input'));
+    await vi.waitFor(() => expect(getOwnedProjectsPage).toHaveBeenCalledWith('user-id', 1, 5, 'PROJECT 6'));
+    await fixture.whenStable();
+
+    expect(getOwnedProjectsPage).toHaveBeenCalledTimes(1);
+    expect(host.querySelectorAll('.project-card')).toHaveLength(1);
+    expect(host.querySelector('.project-list')?.textContent).toContain('Project 6');
+    expect(host.querySelector('nav[aria-label="Project pages"]')).toBeNull();
+
+    search.value = '';
+    search.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+
     expect(getOwnedProjectsPage).toHaveBeenLastCalledWith('user-id', 1, 5, '');
+    expect(host.querySelectorAll('.project-card')).toHaveLength(5);
+    expect(host.querySelector('.project-list')?.textContent).toContain('Project 1');
+  });
+
   it('returns to the first page when the project page size changes', async () => {
     nextPageButton().click();
     await fixture.whenStable();
