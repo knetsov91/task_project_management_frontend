@@ -19,6 +19,40 @@ describe('ProjectsService', () => {
 
   afterEach(() => TestBed.inject(HttpTestingController).verify());
 
+  it('searches all projects with pagination and an authorization header', async () => {
+    const service = TestBed.inject(ProjectsService);
+    const result = firstValueFrom(service.getProjectsPage(2, 5, 'portal'));
+    const request = TestBed.inject(HttpTestingController).expectOne({
+      method: 'GET',
+      url: `${environment.projectsApiUrl}?page=2&pageSize=5&search=portal`,
+    });
+    expect(request.request.headers.get('Authorization')).toBe('Bearer test-token');
+
+    const response = { items: [], page: 2, pageSize: 5, totalCount: 5 };
+    request.flush(response);
+    await expect(result).resolves.toEqual(response);
+  });
+
+  it('requests all projects without pagination parameters', async () => {
+    const result = firstValueFrom(TestBed.inject(ProjectsService).getProjects());
+    TestBed.inject(HttpTestingController).expectOne(environment.projectsApiUrl).flush([]);
+    await expect(result).resolves.toEqual([]);
+  });
+
+  it('sends the project search term as one query parameter with pagination', async () => {
+    const service = TestBed.inject(ProjectsService);
+    const result = firstValueFrom(service.getOwnedProjectsPage('user-id', 1, 5, 'R&D + QA'));
+    const request = TestBed.inject(HttpTestingController).expectOne(
+      (req) => req.url === `${environment.usersApiUrl}/user-id/projects`,
+    );
+    expect(request.request.params.get('search')).toBe('R&D + QA');
+    expect(request.request.params.get('page')).toBe('1');
+    expect(request.request.params.get('pageSize')).toBe('5');
+    const response = { items: [], page: 1, pageSize: 5, totalCount: 0 };
+    request.flush(response);
+    await expect(result).resolves.toEqual(response);
+  });
+
   it('requests a page of owned projects and returns the paginated response', async () => {
     const response = {
       items: [{

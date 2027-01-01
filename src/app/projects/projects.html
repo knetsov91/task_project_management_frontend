@@ -3,6 +3,13 @@
 @if (signedIn()) {
 <p>
   <label>
+    Search projects
+    <input type="search" #projectSearch maxlength="200" placeholder="Name or description"
+      (input)="searchProjects(projectSearch.value)" />
+  </label>
+</p>
+<p>
+  <label>
     Projects per page
     <select #projectPageSize (change)="changeProjectPageSize(projectPageSize.value)">
       @for (size of pageSizes; track size) {
@@ -83,6 +90,8 @@
         </li>
       }
     </ul>
+  } @else if (projectQuery().search) {
+    <p role="status">No projects match your search.</p>
   } @else {
     <p>You don’t own any projects yet.</p>
   }
