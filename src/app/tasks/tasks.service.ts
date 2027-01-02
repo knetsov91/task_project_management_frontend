@@ -40,11 +40,17 @@ export class TasksService {
     page: number,
     pageSize: number,
     status?: TaskStatusFilter,
+    search = '',
   ): Observable<ProjectTaskPage> {
     return this.withAuthorization((authorization) =>
       this.http.get<ProjectTaskPage>(this.tasksUrl(projectId), {
         headers: { Authorization: authorization },
-        params: status === undefined ? { page, pageSize } : { page, pageSize, status },
+        params: {
+          page,
+          pageSize,
+          ...(status === undefined ? {} : { status }),
+          ...(search ? { search } : {}),
+        },
       }),
     );
   }

@@ -4,8 +4,16 @@ import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { catchError, combineLatest, defer, finalize, map, of, startWith, Subject, Subscription, switchMap, timer } from 'rxjs';
+import { createSearchInput } from '../search-input';
 import { UsersService } from '../users/users.service';
 import { TasksService, type TaskStatusFilter } from './tasks.service';
+
+interface TaskQuery {
+  page: number;
+  pageSize: number;
+  status?: TaskStatusFilter;
+  search: string;
+}
 
 @Component({
   imports: [AsyncPipe, DatePipe, ReactiveFormsModule, RouterLink],
@@ -26,9 +34,10 @@ export class CreateTask {
   private readonly destroyRef = inject(DestroyRef);
   private readonly refreshTasks = new Subject<void>();
   protected readonly pageSizes = [2, 5, 10, 20];
-  protected readonly taskQuery = signal<{ page: number; pageSize: number; status?: TaskStatusFilter }>({
+  protected readonly taskQuery = signal<TaskQuery>({
     page: 1,
     pageSize: 5,
+    search: '',
   });
   private confirmationTimer?: Subscription;
 
@@ -37,8 +46,8 @@ export class CreateTask {
     toObservable(this.taskQuery),
     this.refreshTasks.pipe(startWith(undefined)),
   ]).pipe(
-    switchMap(([projectId, { page, pageSize, status }]) =>
-      this.tasks.getTasksPage(projectId, page, pageSize, status).pipe(
+    switchMap(([projectId, { page, pageSize, status, search }]) =>
+      this.tasks.getTasksPage(projectId, page, pageSize, status, search).pipe(
         map((result) => ({
           status: 'loaded' as const,
           tasks: result.items,
@@ -52,6 +61,10 @@ export class CreateTask {
       ),
     ),
   );
+
+  protected readonly searchTasks = createSearchInput((search) => {
+    this.taskQuery.update((query) => ({ ...query, search, page: 1 }));
+  });
 
   protected changeTaskStatusFilter(value: string): void {
     const status = Number(value);
